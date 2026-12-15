@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ParkSmart | Admin Login</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .login-container {
+            max-width: 420px;
+            margin: 70px auto;
+            padding: 32px;
+            background: white;
+            border-radius: 18px;
+            border: 1px solid #e3eaf2;
+            box-shadow: 0 15px 45px rgba(16, 36, 58, .09);
+        }
+
+        .login-container h1 {
+            margin-top: 0;
+        }
+
+        .login-container label {
+            display: block;
+            margin: 18px 0 8px;
+            font-weight: 600;
+        }
+
+        .login-container input {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d6e0eb;
+            border-radius: 9px;
+            font: inherit;
+        }
+
+        .login-container button {
+            width: 100%;
+            margin-top: 24px;
+            padding: 14px;
+            border: 0;
+            border-radius: 9px;
+            background: #0b3154;
+            color: white;
+            font: inherit;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .login-error {
+            color: #b42332;
+            background: #fff0f1;
+            padding: 12px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo">ParkSmart Admin</div>
+        <nav>
+            <a href="{{ url_for('home') }}">Home</a>
+        </nav>
+    </header>
+
+    <main class="login-container">
+        <h1>Admin Login</h1>
+        <p>Sign in to access the ParkSmart dashboard.</p>
+
+        {% if error %}
+        <p class="login-error">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST">
+            <label for="username">Username</label>
+            <input id="username"
+                   name="username"
+                   type="text"
+                   autocomplete="username"
+                   required>
+
+            <label for="password">Password</label>
+            <input id="password"
+                   name="password"
+                   type="password"
+                   autocomplete="current-password"
+                   required>
+
+            <button type="submit">Sign In</button>
+        </form>
+    </main>
+</body>
+</html>

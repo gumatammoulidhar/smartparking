@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | ParkSmart</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="contact-page">
+
+    <header class="contact-navbar">
+        <a class="contact-logo" href="{{ url_for('home') }}">
+            <span class="contact-logo-icon">P</span>
+            <span>ParkSmart</span>
+        </a>
+
+        <nav class="contact-nav">
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('parking_map') }}">Parking Map</a>
+
+            {% if current_user %}
+                <a href="{{ url_for('my_bookings') }}">My Bookings</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+            {% endif %}
+            <a href="{{ url_for('contact') }}">Contact Us</a>
+        </nav>
+    </header>
+
+    <main class="contact-layout">
+        <section class="contact-intro">
+            <span class="contact-label">WE'RE HERE TO HELP</span>
+            <h1>Let's make parking <span>easier.</span></h1>
+
+            <p>
+                Have a question about your booking, parking locations,
+                or ParkSmart? Send us a message. Our support team
+                will get back to you.
+            </p>
+
+            <div class="contact-info-card">
+                <div class="contact-info-icon">✉</div>
+                <div>
+                    <h3>Email support</h3>
+                    <p>Send us your questions using the form.</p>
+                </div>
+            </div>
+
+            <div class="contact-road-art" aria-hidden="true">
+                <div class="contact-road-line"></div>
+                <div class="contact-car">🚗</div>
+                <span>YOUR JOURNEY, OUR PRIORITY</span>
+            </div>
+        </section>
+
+        <section class="contact-form-card">
+            <h2>Contact our team</h2>
+            <p class="contact-form-subtitle">
+                Fill in the details below.
+            </p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="contact-alert {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            {% if error %}
+                <div class="contact-alert error">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST"
+                  action="{{ url_for('contact') }}"
+                  class="contact-form">
+
+                <label for="name">Your name</label>
+                <input
+                    id="name"
+                    type="text"
+                    name="name"
+                    maxlength="100"
+                    autocomplete="name"
+                    placeholder="Enter your name"
+                    required
+                >
+
+                <label for="email">Email address</label>
+                <input
+                    id="email"
+                    type="email"
+                    name="email"
+                    maxlength="254"
+                    autocomplete="email"
+                    placeholder="you@example.com"
+                    required
+                >
+
+                <label for="subject">Subject</label>
+                <input
+                    id="subject"
+                    type="text"
+                    name="subject"
+                    maxlength="150"
+                    placeholder="How can we help?"
+                    required
+                >
+
+                <label for="message">Your message</label>
+                <textarea
+                    id="message"
+                    name="message"
+                    rows="5"
+                    maxlength="5000"
+                    placeholder="Tell us how we can help..."
+                    required
+                ></textarea>
+
+                <button type="submit" class="contact-submit">
+                    Send Message <span aria-hidden="true">→</span>
+                </button>
+
+                <p class="contact-note">
+                    Your message will be sent to the ParkSmart support email.
+                </p>
+            </form>
+        </section>
+    </main>
+
+    <footer class="contact-footer">
+        © {{ now_year if now_year is defined else '2026' }} ParkSmart.
+        Smarter parking, simpler journeys.
+    </footer>
+
+</body>
+</html>

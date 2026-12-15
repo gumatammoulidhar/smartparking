@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ParkSmart | Admin Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        :root {
+            --admin-navy: #0b1c33;
+            --admin-blue: #1769ed;
+            --admin-bg: #f3f6fc;
+            --admin-text: #172943;
+            --admin-muted: #718096;
+            --admin-border: #e5ebf4;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--admin-bg);
+            color: var(--admin-text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .admin-sidebar {
+            width: 235px;
+            flex-shrink: 0;
+            background: linear-gradient(180deg, #102743, #09172b);
+            color: white;
+            padding: 28px 16px;
+        }
+
+        .admin-brand {
+            text-align: center;
+            padding: 12px 0 32px;
+            border-bottom: 1px solid #304158;
+            margin-bottom: 26px;
+        }
+
+        .brand-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #48b5ff, #1769ed);
+            font-size: 29px;
+            margin-bottom: 12px;
+        }
+
+        .admin-brand h2 {
+            margin: 0;
+            font-size: 23px;
+            color: white;
+        }
+
+        .admin-brand p {
+            margin: 5px 0 0;
+            color: #a9bed9;
+        }
+
+        .admin-nav {
+            display: grid;
+            gap: 9px;
+        }
+
+        .admin-nav a {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 14px;
+            color: #d7e2f1;
+            text-decoration: none;
+            border-radius: 11px;
+        }
+
+        .admin-nav a:hover,
+        .admin-nav a.active {
+            background: var(--admin-blue);
+            color: white;
+        }
+
+        .admin-nav .logout-link {
+            margin-top: 24px;
+            border-top: 1px solid #304158;
+            border-radius: 0;
+            padding-top: 25px;
+        }
+
+        .admin-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .admin-topbar {
+            min-height: 65px;
+            padding: 0 32px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            background: white;
+            border-bottom: 1px solid var(--admin-border);
+        }
+
+        .admin-user {
+            font-weight: 700;
+            display: flex;
+            gap: 9px;
+            align-items: center;
+        }
+
+        .admin-content {
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 32px;
+        }
+
+        .admin-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .admin-heading h1 {
+            margin: 0 0 8px;
+            font-size: clamp(26px, 3vw, 36px);
+            letter-spacing: -1px;
+        }
+
+        .admin-heading p {
+            margin: 0;
+            color: var(--admin-muted);
+        }
+
+        .admin-date {
+            background: white;
+            border: 1px solid var(--admin-border);
+            padding: 13px 17px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 26px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border: 1px solid var(--admin-border);
+            border-radius: 18px;
+            box-shadow: 0 7px 24px rgba(20, 43, 77, .04);
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .stat-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 53px;
+            height: 53px;
+            border-radius: 15px;
+            background: #e9f1ff;
+            color: #1769ed;
+            font-size: 25px;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.green {
+            background: #e4f8ef;
+            color: #099768;
+        }
+
+        .stat-icon.purple {
+            background: #eee9ff;
+            color: #7052e8;
+        }
+
+        .stat-label {
+            margin: 0 0 7px;
+            color: var(--admin-muted);
+            font-size: 14px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1;
+            margin: 0;
+        }
+
+        .admin-panel {
+            background: white;
+            border: 1px solid var(--admin-border);
+            border-radius: 18px;
+            padding: 24px;
+            margin-bottom: 26px;
+            box-shadow: 0 7px 24px rgba(20, 43, 77, .04);
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .panel-heading h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .admin-button {
+            display: inline-block;
+            background: var(--admin-blue);
+            color: white;
+            padding: 11px 16px;
+            border: 0;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .admin-button:hover {
+            background: #0c54cc;
+        }
+
+        .occupancy-filter {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: end;
+            gap: 14px;
+            margin-bottom: 22px;
+            padding: 16px;
+            background: #f7f9fd;
+            border: 1px solid var(--admin-border);
+            border-radius: 12px;
+        }
+
+        .occupancy-filter label {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--admin-muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .occupancy-filter input {
+            padding: 10px;
+            border: 1px solid var(--admin-border);
+            border-radius: 8px;
+            font: inherit;
+            max-width: 100%;
+        }
+
+        .area-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .area-card {
+            min-width: 0;
+            border: 1px solid var(--admin-border);
+            border-radius: 14px;
+            padding: 20px;
+            background: #fbfcff;
+        }
+
+        .area-symbol {
+            font-size: 25px;
+            margin-bottom: 12px;
+        }
+
+        .area-card h3 {
+            font-size: 16px;
+            margin: 0 0 9px;
+        }
+
+        .area-card p {
+            color: var(--admin-muted);
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .occupancy-track {
+            width: 100%;
+            height: 9px;
+            margin: 15px 0 12px;
+            overflow: hidden;
+            border-radius: 20px;
+            background: #e8edf5;
+        }
+
+        .occupancy-fill {
+            width: 0;
+            height: 100%;
+            border-radius: 20px;
+            background: #1684ed;
+            transition: width 0.4s ease;
+        }
+
+        .occupancy-fill.full {
+            background: #dc4545;
+        }
+
+        .occupancy-fill.high {
+            background: #ed9b27;
+        }
+
+        .occupancy-details {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 13px;
+        }
+
+        .occupancy-available {
+            color: #087f5b;
+            font-weight: 700;
+        }
+
+        .occupancy-full-label {
+            color: #c53030;
+            font-weight: 700;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        .admin-table {
+            width: 100%;
+            min-width: 760px;
+            border-collapse: collapse;
+        }
+
+        .admin-table th {
+            background: #f4f7fc;
+            color: #52647d;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .admin-table th,
+        .admin-table td {
+            padding: 15px 13px;
+            text-align: left;
+            border-bottom: 1px solid var(--admin-border);
+            white-space: nowrap;
+        }
+
+        .admin-table tbody tr:hover {
+            background: #f9fbff;
+        }
+
+        .ref-label {
+            font-weight: 800;
+            color: #1769ed;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px 10px;
+            color: var(--admin-muted);
+        }
+
+        .admin-footer {
+            color: var(--admin-muted);
+            text-align: center;
+            font-size: 13px;
+            padding: 10px 0 25px;
+        }
+
+        @media (max-width: 1000px) {
+            .admin-sidebar {
+                width: 190px;
+            }
+
+            .admin-content {
+                padding: 22px;
+            }
+
+            .admin-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .area-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .admin-layout {
+                display: block;
+            }
+
+            .admin-sidebar {
+                width: 100%;
+                padding: 12px;
+            }
+
+            .admin-brand {
+                padding: 8px 0 15px;
+                margin-bottom: 12px;
+            }
+
+            .brand-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 21px;
+                margin-bottom: 5px;
+            }
+
+            .admin-brand h2 {
+                font-size: 20px;
+            }
+
+            .admin-nav {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .admin-nav a {
+                padding: 10px;
+                font-size: 13px;
+            }
+
+            .admin-nav .logout-link {
+                margin-top: 0;
+                border-top: 0;
+                padding-top: 10px;
+            }
+
+            .admin-topbar {
+                padding: 0 18px;
+            }
+
+            .admin-content {
+                padding: 20px 14px;
+            }
+
+            .admin-stats {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .admin-panel {
+                padding: 17px;
+            }
+
+            .admin-heading h1 {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <aside class="admin-sidebar">
+
+        <div class="admin-brand">
+            <div class="brand-icon" aria-hidden="true">P</div>
+            <h2>ParkSmart</h2>
+            <p>Administration</p>
+        </div>
+
+        <nav class="admin-nav" aria-label="Admin navigation">
+            <a class="active" href="{{ url_for('admin_dashboard') }}">▦ Dashboard</a>
+            <a href="{{ url_for('bookings') }}">▤ All Bookings</a>
+            <a href="#parking-areas">P Parking Areas</a>
+            <a href="{{ url_for('home') }}">⌂ Open Website</a>
+            <a class="logout-link" href="{{ url_for('admin_logout') }}">↪ Logout</a>
+        </nav>
+
+    </aside>
+
+    <main class="admin-main">
+
+        <header class="admin-topbar">
+            <div class="admin-user">● Admin Account</div>
+        </header>
+
+        <div class="admin-content">
+
+            <section class="admin-heading">
+
+                <div>
+                    <h1>Admin Dashboard</h1>
+                    <p>Monitor your parking reservations in one place.</p>
+                </div>
+
+                <div class="admin-date">
+                    📅 Today: {{ today_display }}
+                </div>
+
+            </section>
+
+            <!-- Dashboard Statistics -->
+
+            <section class="admin-stats">
+
+                <article class="stat-card">
+                    <div class="stat-top">
+
+                        <div class="stat-icon">▦</div>
+
+                        <div>
+                            <p class="stat-label">Total Bookings</p>
+                            <p class="stat-value">{{ total_bookings }}</p>
+                        </div>
+
+                    </div>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-top">
+
+                        <div class="stat-icon green">✓</div>
+
+                        <div>
+                            <p class="stat-label">Today's Bookings</p>
+                            <p class="stat-value">{{ todays_bookings }}</p>
+                        </div>
+
+                    </div>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-top">
+
+                        <div class="stat-icon purple">P</div>
+
+                        <div>
+                            <p class="stat-label">Parking Areas</p>
+                            <p class="stat-value">{{ total_areas }}</p>
+                        </div>
+
+                    </div>
+                </article>
+
+            </section>
+
+            <!-- Parking Occupancy Overview -->
+
+            <section class="admin-panel" id="parking-areas">
+
+                <div class="panel-heading">
+                    <h2>Parking Occupancy Overview</h2>
+                    <span>{{ total_areas }} parking areas</span>
+                </div>
+
+                <form class="occupancy-filter"
+                      method="GET"
+                      action="{{ url_for('admin_dashboard') }}">
+
+                    <div>
+                        <label for="booking_date">Booking Date</label>
+
+                        <input type="date"
+                               id="booking_date"
+                               name="booking_date"
+                               value="{{ selected_date }}"
+                               required>
+                    </div>
+
+                    <div>
+                        <label for="booking_time">Booking Time</label>
+
+                        <input type="time"
+                               id="booking_time"
+                               name="booking_time"
+                               value="{{ selected_time }}"
+                               required>
+                    </div>
+
+                    <button class="admin-button" type="submit">
+                        Check Occupancy
+                    </button>
+
+                </form>
+
+                <p style="color: var(--admin-muted); font-size: 14px; margin-bottom: 20px;">
+                    Showing reservations for {{ selected_date }} at {{ selected_time }}.
+                </p>
+
+                <div class="area-grid">
+
+                    {% for area in parking_areas %}
+
+                    <article class="area-card">
+
+                        <div class="area-symbol" aria-hidden="true">🅿️</div>
+
+                        <h3>{{ area["name"] }}</h3>
+
+                        <p>{{ area["location"] }}</p>
+
+                        <div class="occupancy-track"
+                             role="progressbar"
+                             aria-label="{{ area['name'] }} occupancy"
+                             aria-valuemin="0"
+                             aria-valuemax="100"
+                             aria-valuenow="{{ area['occupancy_percent'] }}">
+
+                            <!-- Corrected occupancy bar -->
+
+                            <div class="occupancy-fill"
+                                 data-occupancy="{{ area['occupancy_percent'] }}">
+                            </div>
+
+                        </div>
+
+                        <div style="font-size: 25px; font-weight: 800;">
+                            {{ area["occupancy_percent"] }}%
+                        </div>
+
+                        <p style="margin-top: 5px;">
+                            Occupancy rate
+                        </p>
+
+                        <div class="occupancy-details" style="margin-top: 16px;">
+
+                            <span>
+                                Occupied:
+                                <strong>{{ area["occupied_slots"] }}</strong>
+                            </span>
+
+                            <span>
+                                Capacity:
+                                <strong>{{ area["total_slots"] }}</strong>
+                            </span>
+
+                        </div>
+
+                        <div style="margin-top: 12px;">
+
+                            {% if area["available_slots"] == 0 %}
+
+                            <span class="occupancy-full-label">
+                                ● Parking Full
+                            </span>
+
+                            {% else %}
+
+                            <span class="occupancy-available">
+                                ● {{ area["available_slots"] }} slots available
+                            </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </article>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+            <!-- Recent Bookings -->
+
+            <section class="admin-panel">
+
+                <div class="panel-heading">
+
+                    <h2>Recent Bookings</h2>
+
+                    <a class="admin-button"
+                       href="{{ url_for('bookings') }}">
+                        View All Bookings →
+                    </a>
+
+                </div>
+
+                {% if bookings %}
+
+                <div class="table-wrap">
+
+                    <table class="admin-table">
+
+                        <thead>
+                            <tr>
+                                <th>Booking Reference</th>
+                                <th>Customer</th>
+                                <th>Vehicle</th>
+                                <th>Location</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for booking in bookings %}
+
+                            <tr>
+
+                                <td class="ref-label">
+                                    {{ booking["booking_id"] or ("PS-OLD-" ~ booking["id"]) }}
+                                </td>
+
+                                <td>{{ booking["name"] }}</td>
+
+                                <td>{{ booking["vehicle"] }}</td>
+
+                                <td>{{ booking["location"] }}</td>
+
+                                <td>{{ booking["booking_date"] }}</td>
+
+                                <td>{{ booking["booking_time"] }}</td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                <div class="empty-state">
+                    <h3>No bookings yet</h3>
+                    <p>New reservations will appear here.</p>
+                </div>
+
+                {% endif %}
+
+            </section>
+
+            <footer class="admin-footer">
+                ParkSmart Admin · Parking management system
+            </footer>
+
+        </div

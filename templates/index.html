@@ -1,0 +1,549 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParkSmart | Find Parking</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="{{ url_for('home') }}" class="logo">ParkSmart</a>
+
+        
+<div class="nav-links">
+    <a href="{{ url_for('home') }}">Home</a>
+
+    {% if current_user %}
+        <a href="{{ url_for('my_bookings') }}">My Bookings</a>
+
+        <span class="welcome-badge">
+            Hi, {{ current_user.name }}
+        </span>
+
+        <a href="{{ url_for('logout') }}">Logout</a>
+    {% else %}
+        <a href="{{ url_for('login') }}">Login</a>
+        <a href="{{ url_for('register') }}" class="nav-register">
+            Register
+        </a>
+    {% endif %}
+
+    <a href="{{ url_for('admin_login') }}">Admin Login</a>
+    <a href="{{ url_for('parking_map') }}">Parking Map</a>
+    <a href="{{ url_for('contact') }}">Contact Us</a>
+</div>
+
+    </nav>
+
+    <!-- Hero and Search -->
+    <section class="hero">
+        {% if current_user %}
+            <div class="homepage-welcome">
+                Welcome, {{ current_user.name }}!
+            </div>
+        {% endif %}
+
+        <h1>Find a Perfect Place To Park</h1>
+        <p>Search for parking and reserve your slot.</p>
+
+        <form id="parkingSearchForm" class="search-box" role="search">
+            <input
+                type="search"
+                id="parkingSearch"
+                placeholder="Search by parking name or location..."
+                aria-label="Search parking locations"
+                autocomplete="off"
+            >
+            <button type="submit" id="searchButton">
+                Search Parking
+            </button>
+        </form>
+
+        <!-- Decorative Parking Road -->
+        <div class="hero-road-visual"
+             role="img"
+             aria-label="Illustration of a modern road with parking bays">
+
+            <div class="road-topline">
+                <span class="road-live-dot"></span>
+                <span>SMART PARKING</span>
+                <span class="road-topline-right">
+                    PARK · RESERVE · GO
+                </span>
+            </div>
+
+            <div class="road-scene">
+                <div class="parking-row">
+                    <div class="parking-bay">
+                        <span class="visual-car car-blue"></span>
+                    </div>
+                    <div class="parking-bay">
+                        <span class="visual-car car-white"></span>
+                    </div>
+                    <div class="parking-bay">
+                        <span class="visual-car car-teal"></span>
+                    </div>
+                </div>
+
+                <div class="road-lane">
+                    <span class="road-dash"></span>
+                    <span class="road-dash"></span>
+                    <span class="road-dash"></span>
+                    <span class="driving-car"></span>
+                </div>
+
+                <div class="parking-row parking-row-bottom">
+                    <div class="parking-bay">
+                        <span class="visual-car car-teal"></span>
+                    </div>
+                    <div class="parking-bay">
+                        <span class="visual-car car-blue"></span>
+                    </div>
+                    <div class="parking-bay">
+                        <span class="visual-car car-white"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="road-caption">
+                <span class="road-caption-icon">✓</span>
+                <span>Find your space. Enjoy the journey.</span>
+            </div>
+        </div>
+
+        <p id="searchMessage" aria-live="polite"></p>
+    </section>
+
+    <!-- Main Content -->
+    <main class="container">
+
+        <section class="availability-section">
+            <h2>Live Parking Slot Availability</h2>
+
+            <p class="muted">
+                Availability refreshes automatically every 10 seconds.
+                Select a date and time to check your planned visit.
+            </p>
+
+            <!-- Date and Time Filter -->
+            <form action="/" method="GET"
+                  class="availability-check-form">
+
+                <label for="availabilityDate">Select Date</label>
+                <input
+                    type="date"
+                    id="availabilityDate"
+                    name="booking_date"
+                    value="{{ selected_date }}"
+                    required
+                >
+
+                <label for="availabilityTime">Select Time</label>
+                <input
+                    type="time"
+                    id="availabilityTime"
+                    name="booking_time"
+                    value="{{ selected_time }}"
+                    required
+                >
+
+                <button type="submit">Check Availability</button>
+            </form>
+
+            <p id="availabilityUpdateMessage"
+               aria-live="polite"
+               class="muted">
+                Loading parking availability...
+            </p>
+
+            <!-- Parking Cards -->
+            <div class="parking-grid" id="parkingGrid">
+
+                {% for area in parking_areas %}
+                <article
+                    class="parking-card"
+                    data-search="{{ area.name }} {{ area.location }}"
+                    data-location="{{ area.location }}"
+                >
+
+                    <h3>{{ area.name }}</h3>
+
+                    <p>
+                        Location:
+                        <strong>{{ area.location }}</strong>
+                    </p>
+
+                    <p>
+                        Total slots:
+                        <strong class="total-slots">
+                            {{ area.total_slots }}
+                        </strong>
+                    </p>
+
+                    <p>
+                        Available slots:
+                        <strong class="available-slots">
+                            {{ area.available_slots }}
+                        </strong>
+                    </p>
+
+                    <p>
+                        Occupied slots:
+                        <strong class="occupied-slots">
+                            {{ area.total_slots - area.available_slots }}
+                        </strong>
+                    </p>
+
+                    <span class="availability-status
+                        {% if area.available_slots > 0 %}
+                            availability-open
+                        {% else %}
+                            availability-full
+                        {% endif %}"
+                        role="status">
+
+                        {% if area.available_slots > 0 %}
+                            Slots Available
+                        {% else %}
+                            Parking Full
+                        {% endif %}
+                    </span>
+
+                    <!-- Always render the button so live updates can
+                         make it available again if a slot opens. -->
+                    <button
+                        type="button"
+                        class="book-button"
+                        data-location="{{ area.location }}"
+                        {% if area.available_slots <= 0 %}hidden{% endif %}
+                    >
+                        Book This Parking
+                    </button>
+
+                </article>
+                {% endfor %}
+
+            </div>
+
+            <p id="noResults" hidden>
+                No matching parking locations found. Try another search.
+            </p>
+        </section>
+
+        <!-- Booking Form -->
+        <section class="booking-section" id="bookingForm">
+            <h2>Book Your Parking</h2>
+
+            <p class="muted">
+                Fill in your details to save a parking booking.
+            </p>
+
+            <form action="{{ url_for('bookings') }}"
+                  method="POST"
+                  class="booking-form">
+
+                <label for="customerName">Your Name</label>
+                <input
+                    type="text"
+                    id="customerName"
+                    name="name"
+                    placeholder="Enter your name"
+                    value="{{ current_user.name if current_user else '' }}"
+                    required
+                >
+
+                <label for="bookingLocation">Parking Location</label>
+                <input
+                    type="text"
+                    id="bookingLocation"
+                    name="location"
+                    placeholder="Select a parking card"
+                    required
+                    readonly
+                >
+
+                <label for="vehicle">Vehicle Type</label>
+                <select id="vehicle" name="vehicle" required>
+                    <option value="Car">Car</option>
+                    <option value="Bike">Bike</option>
+                </select>
+
+                <label for="bookingDate">Booking Date</label>
+                <input
+                    type="date"
+                    id="bookingDate"
+                    name="booking_date"
+                    value="{{ selected_date }}"
+                    required
+                >
+
+                <label for="bookingTime">Booking Time</label>
+                <input
+                    type="time"
+                    id="bookingTime"
+                    name="booking_time"
+                    value="{{ selected_time }}"
+                    required
+                >
+
+                <button type="submit">Save Booking</button>
+            </form>
+        </section>
+
+    </main>
+
+    <footer>
+        ParkSmart | Smarter Parking, Easier Journeys
+    </footer>
+
+    <!-- Search, Booking Selection and Live Availability -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const searchForm =
+                document.getElementById("parkingSearchForm");
+
+            const searchInput =
+                document.getElementById("parkingSearch");
+
+            const searchMessage =
+                document.getElementById("searchMessage");
+
+            const noResults =
+                document.getElementById("noResults");
+
+            const parkingGrid =
+                document.getElementById("parkingGrid");
+
+            const cards = Array.from(
+                document.querySelectorAll(".parking-card")
+            );
+
+            const bookingLocation =
+                document.getElementById("bookingLocation");
+
+            const bookingDate =
+                document.getElementById("bookingDate");
+
+            const bookingTime =
+                document.getElementById("bookingTime");
+
+            const availabilityDate =
+                document.getElementById("availabilityDate");
+
+            const availabilityTime =
+                document.getElementById("availabilityTime");
+
+            const availabilityMessage =
+                document.getElementById("availabilityUpdateMessage");
+
+            const bookingFormSection =
+                document.getElementById("bookingForm");
+
+
+            // Search parking by name or location.
+            function searchParking() {
+                const query = searchInput.value.trim().toLowerCase();
+                let visibleCount = 0;
+
+                cards.forEach(function (card) {
+                    const searchableText = (
+                        (card.dataset.search || "") + " " +
+                        (card.querySelector("h3")?.textContent || "")
+                    ).toLowerCase();
+
+                    const matches =
+                        query === "" || searchableText.includes(query);
+
+                    card.hidden = !matches;
+
+                    if (matches) {
+                        visibleCount++;
+                    }
+                });
+
+                noResults.hidden = visibleCount !== 0;
+
+                if (query === "") {
+                    searchMessage.textContent =
+                        "Showing all " + visibleCount +
+                        " parking location(s).";
+                } else if (visibleCount > 0) {
+                    searchMessage.textContent =
+                        visibleCount +
+                        " matching parking location(s) found.";
+                } else {
+                    searchMessage.textContent =
+                        "No matching parking locations found. Try another search.";
+                }
+            }
+
+            searchForm.addEventListener("submit", function (event) {
+                event.preventDefault();
+                searchParking();
+
+                parkingGrid.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            });
+
+            searchInput.addEventListener("input", searchParking);
+
+
+            // Select a parking location for the booking form.
+            document.querySelectorAll(".book-button").forEach(
+                function (button) {
+                    button.addEventListener("click", function () {
+                        if (button.disabled || button.hidden) return;
+
+                        bookingLocation.value = button.dataset.location;
+
+                        // Keep the booking date and time aligned with
+                        // the availability currently being displayed.
+                        bookingDate.value = availabilityDate.value;
+                        bookingTime.value = availabilityTime.value;
+
+                        bookingFormSection.scrollIntoView({
+                            behavior: "smooth",
+                            block: "start"
+                        });
+
+                        bookingLocation.focus();
+                    });
+                }
+            );
+
+
+            // Update the availability on every parking card.
+            function updateParkingCards(areas) {
+                areas.forEach(function (area) {
+                    const card = cards.find(function (item) {
+                        return item.dataset.location === area.location;
+                    });
+
+                    if (!card) return;
+
+                    card.querySelector(".total-slots").textContent =
+                        area.total_slots;
+
+                    card.querySelector(".available-slots").textContent =
+                        area.available_slots;
+
+                    card.querySelector(".occupied-slots").textContent =
+                        area.occupied_slots;
+
+                    const status = card.querySelector(".availability-status");
+                    const button = card.querySelector(".book-button");
+
+                    if (area.available_slots > 0) {
+                        status.textContent = "Slots Available";
+                        status.classList.remove("availability-full");
+                        status.classList.add("availability-open");
+
+                        button.hidden = false;
+                        button.disabled = false;
+                    } else {
+                        status.textContent = "Parking Full";
+                        status.classList.remove("availability-open");
+                        status.classList.add("availability-full");
+
+                        button.hidden = true;
+                        button.disabled = true;
+                    }
+                });
+            }
+
+
+            // Fetch fresh availability from Flask.
+            let availabilityRequestInProgress = false;
+
+            async function refreshAvailability() {
+                if (availabilityRequestInProgress) return;
+
+                availabilityRequestInProgress = true;
+
+                try {
+                    const params = new URLSearchParams({
+                        booking_date: availabilityDate.value,
+                        booking_time: availabilityTime.value
+                    });
+
+                    const response = await fetch(
+                        "{{ url_for('parking_availability_api') }}" +
+                        "?" + params.toString(),
+                        { cache: "no-store" }
+                    );
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(
+                            data.error || "Unable to load availability."
+                        );
+                    }
+
+                    updateParkingCards(data.parking_areas);
+
+                    availabilityMessage.textContent =
+                        "Availability updated at " +
+                        new Date().toLocaleTimeString() +
+                        " for " + data.booking_date +
+                        " at " + data.booking_time + ".";
+
+                } catch (error) {
+                    availabilityMessage.textContent =
+                        "Could not refresh availability. Retrying shortly.";
+
+                    console.error(
+                        "Live availability error:", error
+                    );
+
+                } finally {
+                    availabilityRequestInProgress = false;
+                }
+            }
+
+
+            // Refresh when the selected date or time changes.
+            availabilityDate.addEventListener(
+                "change", refreshAvailability
+            );
+
+            availabilityTime.addEventListener(
+                "change", refreshAvailability
+            );
+
+
+            // Use the local date as the minimum permitted date.
+            const now = new Date();
+
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, "0");
+            const day = String(now.getDate()).padStart(2, "0");
+
+            const today = year + "-" + month + "-" + day;
+
+            bookingDate.min = today;
+            availabilityDate.min = today;
+
+
+            // Initially search and load availability.
+            searchParking();
+            refreshAvailability();
+
+            // Refresh every 10 seconds without reloading the page.
+            setInterval(refreshAvailability, 10000);
+
+        });
+    </script>
+
+</body>
+</html>

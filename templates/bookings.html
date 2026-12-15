@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ParkSmart | My Bookings</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .welcome-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 16px;
+            background: linear-gradient(135deg, #e7f2ff, #d9eaff);
+            color: #073b67;
+            border: 1px solid #bfdcff;
+            border-radius: 30px;
+            font-weight: 700;
+            box-shadow: 0 5px 16px rgba(7, 59, 103, .10);
+        }
+
+        .welcome-icon {
+            display: grid;
+            place-items: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #0b3154;
+            color: white;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .cancel-button {
+            padding: 9px 13px;
+            border: 0;
+            border-radius: 8px;
+            background: #b42318;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .cancel-button:hover {
+            background: #8f1d14;
+        }
+
+        .cancelled-text {
+            color: #991b1b;
+            font-weight: 600;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="navbar">
+        <a class="logo" href="/">🅿 ParkSmart</a>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="{{ url_for('my_bookings') }}">My Bookings</a>
+
+            {% if current_user %}
+                <span class="welcome-badge">
+                    <span class="welcome-icon">👤</span>
+                    Welcome, {{ current_user.name }}
+                </span>
+
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="availability-section">
+            <p class="muted">YOUR PARKING DASHBOARD</p>
+            <h1 style="color:#073b67;font-size:32px;">
+                My Reservations
+            </h1>
+            <p class="muted">
+                View and manage your parking reservations.
+            </p>
+        </section>
+
+        {% if bookings %}
+            <section class="booking-section">
+                <h2>Your Bookings</h2>
+
+                <p class="muted">
+                    {{ bookings|length }} reservation(s) in your history.
+                </p>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Booking Reference</th>
+                                <th>Location</th>
+                                <th>Vehicle</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for booking in bookings %}
+                                <tr>
+                                    <td>
+                                        <strong>
+                                            {{ booking.booking_id or
+                                               ('PS-OLD-' ~ booking.id) }}
+                                        </strong>
+                                    </td>
+
+                                    <td>{{ booking.location }}</td>
+                                    <td>{{ booking.vehicle }}</td>
+                                    <td>{{ booking.booking_date }}</td>
+                                    <td>{{ booking.booking_time }}</td>
+
+                                    <td>
+                                        {% if booking.status == 'Cancelled' %}
+                                            <span class="status-badge status-cancelled">
+                                                Cancelled
+                                            </span>
+                                        {% else %}
+                                            <span class="status-badge">
+                                                {{ booking.status or 'Confirmed' }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {% if booking.status != 'Cancelled' %}
+                                            <form
+                                                method="POST"
+                                                action="{{ url_for(
+                                                    'cancel_booking',
+                                                    booking_id=booking.id
+                                                ) }}"
+                                                onsubmit="return confirm(
+                                                    'Are you sure you want to cancel this parking booking?'
+                                                );"
+                                            >
+                                                <button
+                                                    type="submit"
+                                                    class="cancel-button"
+                                                >
+                                                    Cancel Booking
+                                                </button>
+                                            </form>
+                                        {% else %}
+                                            <span class="cancelled-text">
+                                                Already cancelled
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        {% else %}
+            <section class="booking-section"
+                     style="text-align:center;padding:45px 20px;">
+                <h2>No Reservations Yet</h2>
+                <p class="muted">
+                    Your parking reservations will appear here after you book.
+                </p>
+
+                <a class="book-button"
+                   href="/"
+                   style="max-width:250px;margin:20px auto 0;">
+                    Find Parking
+                </a>
+            </section>
+        {% endif %}
+
+        <a class="back-link" href="/">← Back to ParkSmart</a>
+    </main>
+
+    <footer>
+        <p>ParkSmart © 2026</p>
+        <p>Smart Parking. Simpler Journeys.</p>
+    </footer>
+</body>
+</html>

@@ -1706,3 +1706,10 @@ footer p {
     margin: 0 0 18px;
     text-align: center;
 }
+.personal-message {
+    font-size: 14px;
+    color: #ffffff;
+    text-align: center;
+    margin-top: 8px;
+    margin-bottom: 18px;
+}
